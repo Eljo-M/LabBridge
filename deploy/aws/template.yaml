@@ -1,0 +1,99 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  LabBridge Serverless Deployment Kit (AWS SAM)
+  S3 static frontend + Python 3.11 Lambda + HTTP API Gateway with Free-Tier Guardrails.
+
+Parameters:
+  ProviderMode:
+    Type: String
+    Default: sovereign
+    AllowedValues: [offline, sovereign, standard]
+  MonthlyBudgetLimitUsd:
+    Type: Number
+    Default: 5
+    Description: Hard student-workshop monthly cost alert guardrail (USD).
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - arm64
+    Environment:
+      Variables:
+        LABBRIDGE_ENV: production
+        LABBRIDGE_PROVIDER_MODE: !Ref ProviderMode
+        LABBRIDGE_DATABASE_URL: sqlite:////tmp/labbridge.db
+        LABBRIDGE_ENFORCE_PII: "true"
+
+Resources:
+  LabBridgeApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: v1
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+      DefaultRouteSettings:
+        # Free-tier throttling guardrails to prevent runaway bills during workshops
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  LabBridgeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../../backend/
+      Handler: app.lambda_handler.handler
+      Description: LabBridge FastAPI Socratic Tutoring & Offline Sync API
+      ReservedConcurrentExecutions: 10
+      Events:
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LabBridgeApi
+            Path: /{proxy+}
+            Method: ANY
+
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+
+  WorkshopCostGuardrailAlarm:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-free-tier-guardrail"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetLimitUsd
+          Unit: USD
+
+Outputs:
+  ApiEndpoint:
+    Description: LabBridge HTTP API Gateway endpoint URL
+    Value: !Sub "https://${LabBridgeApi}.execute-api.${AWS::Region}.amazonaws.com/v1"
+  FrontendBucketName:
+    Description: S3 bucket for LabBridge accessible React SPA
+    Value: !Ref FrontendBucket

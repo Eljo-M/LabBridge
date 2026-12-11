@@ -1,0 +1,50 @@
+name: LabBridge CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests-and-benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run latency and offline sync benchmarks
+        run: python benchmarks/bench_latency_and_sync.py
+
+      - name: Upload benchmark artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: labbridge-benchmark-results
+          path: benchmarks/results.json
+
+  frontend-offline-and-a11y-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Run offline queue and WCAG 2.1 AA/AAA invariant tests
+        run: node --test frontend/tests/offlineQueue.test.mjs

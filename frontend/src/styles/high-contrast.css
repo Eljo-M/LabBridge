@@ -1,0 +1,112 @@
+/* WCAG 2.1 AAA High-Contrast Theme (>= 7:1 contrast ratio across all text & controls) */
+
+:root,
+:root[data-theme="aaa-high-contrast"] {
+  --bg-page: #0b0e14;
+  --bg-surface: #141923;
+  --fg-primary: #ffffff;      /* Contrast vs #0b0e14: 19.3:1 (AAA) */
+  --fg-secondary: #e2e8f0;    /* Contrast vs #141923: 14.2:1 (AAA) */
+  --accent-primary: #ffd43b;  /* Contrast vs #0b0e14: 13.7:1 (AAA) */
+  --accent-fg: #0b0e14;
+  --border-strong: #94a3b8;
+  --focus-ring: #38bdf8;
+}
+
+:root[data-theme="standard"] {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --fg-primary: #0f172a;      /* Contrast vs #ffffff: 17.8:1 (AAA) */
+  --fg-secondary: #1e293b;
+  --accent-primary: #1d4ed8;
+  --accent-fg: #ffffff;
+  --border-strong: #475569;
+  --focus-ring: #0284c7;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-page);
+  color: var(--fg-primary);
+  line-height: 1.6;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.turn-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.primary-btn,
+.secondary-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  border: 2px solid var(--accent-primary);
+}
+
+.secondary-btn {
+  background: var(--bg-surface);
+  color: var(--fg-primary);
+  border: 2px solid var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "benchmark_timestamp_utc": "2026-12-11T06:01:07.922078+00:00",
+  "environment": {
+    "python_version": "3.11.2",
+    "platform": "Linux-6.12.105+-x86_64-with-glibc2.36",
+    "processor": "x86_64"
+  },
+  "socratic_turn_orchestration": {
+    "turns": 500,
+    "total_seconds": 0.1139,
+    "turns_per_second": 4389.03,
+    "p50_ms": 0.225,
+    "p95_ms": 0.263,
+    "p99_ms": 0.338,
+    "mean_ms": 0.227
+  },
+  "pii_redaction": {
+    "messages": 2000,
+    "total_redactions": 3000,
+    "total_seconds": 0.0488,
+    "messages_per_second": 40979.1,
+    "throughput_mb_per_second": 3.62
+  },
+  "offline_batch_sync": [
+    {
+      "batch_size": 100,
+      "applied_count": 100,
+      "apply_ms": 2.65,
+      "events_per_second": 37762.3,
+      "replay_duplicate_count": 100,
+      "replay_ms": 0.7,
+      "replay_events_per_second": 142875.7
+    },
+    {
+      "batch_size": 500,
+      "applied_count": 500,
+      "apply_ms": 11.65,
+      "events_per_second": 42930.8,
+      "replay_duplicate_count": 500,
+      "replay_ms": 2.87,
+      "replay_events_per_second": 174284.8
+    },
+    {
+      "batch_size": 1000,
+      "applied_count": 1000,
+      "apply_ms": 23.45,
+      "events_per_second": 42644.8,
+      "replay_duplicate_count": 1000,
+      "replay_ms": 6.63,
+      "replay_events_per_second": 150846.3
+    },
+    {
+      "batch_size": 5000,
+      "applied_count": 5000,
+      "apply_ms": 119.09,
+      "events_per_second": 41983.5,
+      "replay_duplicate_count": 5000,
+      "replay_ms": 52.88,
+      "replay_events_per_second": 94553.5
+    }
+  ]
+}
